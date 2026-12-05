@@ -18,6 +18,10 @@ services:
     labels:
       polar.commands: "west"
     command: bash /scotch-egg/scripts/container/entrypoint.sh
+    # entrypoint.sh は最後に sleep infinity を exec して PID 1 になるが、sleep は子を
+    # wait しない。外から打った west の子が孤児になると PID 1 へ付け替えられてゾンビが
+    # 溜まるので、tini を PID 1 に置いて回収させる
+    init: true
     healthcheck:
       # west update を終えたところで entrypoint.sh が置く
       test: ["CMD", "test", "-f", "/scotch-egg/.zmk/.ready"]
